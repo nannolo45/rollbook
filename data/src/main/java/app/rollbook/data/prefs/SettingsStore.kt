@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -20,6 +21,10 @@ class SettingsStore(context: Context) {
     /** Per-phone meter offset in EV, set once against a reference meter. */
     val calibrationEv: Flow<Double> = store.data.map { it[CALIBRATION] ?: 0.0 }
     val activeRollId: Flow<Long?> = store.data.map { it[ACTIVE_ROLL] }
+
+    /** Folder the roll packs are saved to (a Storage Access Framework tree URI), picked once. */
+    val exportFolder: Flow<String?> = store.data.map { it[EXPORT_FOLDER] }
+    suspend fun setExportFolder(uri: String) { store.edit { it[EXPORT_FOLDER] = uri } }
 
     suspend fun setCalibration(ev: Double) { store.edit { it[CALIBRATION] = ev } }
     suspend fun setActiveRoll(id: Long?) {
@@ -47,5 +52,6 @@ class SettingsStore(context: Context) {
         val CALIBRATION = doublePreferencesKey("calibration_ev")
         val ACTIVE_ROLL = longPreferencesKey("active_roll_id")
         val NEXT_ROLL = intPreferencesKey("next_roll_number")
+        val EXPORT_FOLDER = stringPreferencesKey("export_folder")
     }
 }
