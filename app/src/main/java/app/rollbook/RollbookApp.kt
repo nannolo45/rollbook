@@ -2,6 +2,7 @@ package app.rollbook
 
 import android.app.Application
 import app.rollbook.data.db.RollbookDatabase
+import app.rollbook.meter.Locator
 import app.rollbook.data.prefs.SettingsStore
 import app.rollbook.data.repo.GearRepository
 import app.rollbook.data.repo.RollRepository
@@ -18,7 +19,7 @@ class AppContainer(app: Application) {
     val stocks = StockRepository(app, db)
     val gear = GearRepository(db)
     val rolls = RollRepository(db, settings)
-    val locator = app.rollbook.meter.Locator(app)
+    val locator = Locator(app)
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 }
 
