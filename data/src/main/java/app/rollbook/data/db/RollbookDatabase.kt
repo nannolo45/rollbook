@@ -44,6 +44,9 @@ interface StockDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsert(stocks: List<FilmStockEntity>)
 }
 
+/** Logged frames per roll, for the Library. */
+data class FrameCount(val rollId: Long, val logged: Int)
+
 @Dao
 interface RollDao {
     @Query("SELECT * FROM roll ORDER BY number DESC") fun all(): Flow<List<RollEntity>>
@@ -55,6 +58,7 @@ interface RollDao {
 
     @Query("SELECT * FROM frame WHERE rollId = :rollId ORDER BY number") fun frames(rollId: Long): Flow<List<FrameEntity>>
     @Query("SELECT * FROM frame WHERE rollId = :rollId ORDER BY number") suspend fun framesNow(rollId: Long): List<FrameEntity>
+    @Query("SELECT rollId, COUNT(*) AS logged FROM frame GROUP BY rollId") fun frameCounts(): Flow<List<FrameCount>>
     @Query("SELECT MAX(number) FROM frame WHERE rollId = :rollId") suspend fun lastFrameNumber(rollId: Long): Int?
     @Insert suspend fun insert(frame: FrameEntity): Long
     @Update suspend fun update(frame: FrameEntity)

@@ -63,6 +63,7 @@ class RollRepository(
 ) {
     val rolls: Flow<List<Roll>> = db.rolls().all().map { l -> l.map { it.toModel() } }
     fun roll(id: Long): Flow<Roll?> = db.rolls().observe(id).map { it?.toModel() }
+    val frameCounts: Flow<Map<Long, Int>> = db.rolls().frameCounts().map { l -> l.associate { it.rollId to it.logged } }
     fun frames(rollId: Long): Flow<List<Frame>> = db.rolls().frames(rollId).map { l -> l.map { it.toModel() } }
 
     /** Creates a roll with the next never-reused number and makes it the active roll. */
