@@ -18,6 +18,7 @@ class AppContainer(app: Application) {
     val stocks = StockRepository(app, db)
     val gear = GearRepository(db)
     val rolls = RollRepository(db, settings)
+    val locator = app.rollbook.meter.Locator(app)
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 }
 

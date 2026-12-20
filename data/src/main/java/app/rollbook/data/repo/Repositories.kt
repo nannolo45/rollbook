@@ -14,10 +14,12 @@ import app.rollbook.core.model.RollStatus
 import app.rollbook.data.db.RollbookDatabase
 import app.rollbook.data.db.toEntity
 import app.rollbook.data.db.toModel
+import app.rollbook.core.model.isBlank
 import app.rollbook.data.prefs.SettingsStore
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.json.JSONObject
 
@@ -99,11 +101,49 @@ class RollRepository(
     /** "Camera says 17?": moves frames from [fromNumber] on by [by] so the log matches the camera's counter. */
     suspend fun shiftFrames(rollId: Long, fromNumber: Int, by: Int) = db.rolls().shiftFrames(rollId, fromNumber, by)
 
-    suspend fun finish(rollId: Long, lab: String?, now: Instant = Instant.now()) {
+    /**
+     * Where the roll goes when it's finished: a lab (named or not) or home development. It stops being the active
+     * roll, so the meter can't log onto it by accident.
+     */
+    suspend fun finish(rollId: Long, toLab: Boolean, lab: String?, now: Instant = Instant.now()) {
         val roll = db.rolls().byId(rollId) ?: return
-        val status = if (lab.isNullOrBlank()) RollStatus.FINISHED else RollStatus.AT_LAB
-        db.rolls().update(roll.copy(status = status, lab = lab, finishedAt = now))
+        val status = if (toLab) RollStatus.AT_LAB else RollStatus.FINISHED
+        db.rolls().update(roll.copy(status = status, lab = lab?.trim()?.takeIf { it.isNotEmpty() }, finishedAt = now))
+        if (settings.activeRollId.first() == rollId) settings.setActiveRoll(null)
     }
+
+    sealed interface CountFix {
+        data object NothingToDo : CountFix
+        data class AddedBlanks(val count: Int) : CountFix
+        data class RemovedBlanks(val count: Int) : CountFix
+        /** The camera is behind the log by more than the blank frames at the end; a frame was logged twice. */
+        data class LogAhead(val by: Int) : CountFix
+    }
+
+    /**
+     * "Camera says 17?": [cameraNext] is the number on the camera's counter, the frame about to be shot.
+     * If the camera is ahead, the frames in between were shot without logging, so they're added as blank frames
+     * ("shot, no notes"). If it's behind, blank frames at the end are removed; frames with data are never deleted.
+     */
+    suspend fun fixCount(rollId: Long, cameraNext: Int, now: Instant = Instant.now()): CountFix = db.withTransaction {
+        val frames = db.rolls().framesNow(rollId).map { it.toModel() }
+        val appNext = (frames.maxOfOrNull { it.number } ?: 0) + 1
+        when {
+            cameraNext == appNext -> CountFix.NothingToDo
+            cameraNext > appNext -> {
+                for (n in appNext until cameraNext) db.rolls().insert(Frame(0, rollId, n, takenAt = now).toEntity())
+                CountFix.AddedBlanks(cameraNext - appNext)
+            }
+            else -> {
+                val excess = appNext - cameraNext
+                val trailingBlanks = frames.sortedByDescending { it.number }.takeWhile { it.isBlank() }.take(excess)
+                trailingBlanks.forEach { db.rolls().delete(it.toEntity()) }
+                if (trailingBlanks.size == excess) CountFix.RemovedBlanks(excess) else CountFix.LogAhead(excess - trailingBlanks.size)
+            }
+        }
+    }
+
+    suspend fun deleteFrame(frame: Frame) = db.rolls().delete(frame.toEntity())
 
     suspend fun rollPack(rollId: Long, zone: ZoneId = ZoneId.systemDefault()): RollPack? {
         val roll = db.rolls().byId(rollId)?.toModel() ?: return null

@@ -3,6 +3,7 @@ package app.rollbook.data.db
 import android.content.Context
 import androidx.room.Dao
 import androidx.room.Database
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -62,6 +63,7 @@ interface RollDao {
     @Query("SELECT MAX(number) FROM frame WHERE rollId = :rollId") suspend fun lastFrameNumber(rollId: Long): Int?
     @Insert suspend fun insert(frame: FrameEntity): Long
     @Update suspend fun update(frame: FrameEntity)
+    @Delete suspend fun delete(frame: FrameEntity)
 
     /**
      * "Camera says 17?": shift every frame from [fromNumber] on by [by]. Done highest-first when moving up

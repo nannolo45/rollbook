@@ -20,11 +20,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,7 +39,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -45,6 +50,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.rollbook.AppContainer
 import app.rollbook.core.exposure.Priority
 import app.rollbook.core.exposure.Stops
+import app.rollbook.core.model.RollStatus
+import app.rollbook.nav.VolumeKeys
+import kotlinx.coroutines.delay
 import app.rollbook.theme.Engraving
 import app.rollbook.theme.LocalPalette
 import app.rollbook.ui.components.ActiveRollHeader
@@ -54,7 +62,7 @@ import kotlin.math.abs
 import kotlin.math.floor
 
 @Composable
-fun MeterScreen(container: AppContainer, onOpenRoll: () -> Unit, logSlot: @Composable (MeterUi) -> Unit = {}) {
+fun MeterScreen(container: AppContainer, onOpenRoll: () -> Unit, onLoadRoll: () -> Unit) {
     val vm: MeterViewModel = viewModel(factory = MeterViewModel.factory(container))
     val ui by vm.ui.collectAsStateWithLifecycle()
     val p = LocalPalette.current
@@ -62,8 +70,21 @@ fun MeterScreen(container: AppContainer, onOpenRoll: () -> Unit, logSlot: @Compo
     var granted by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
     }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
-    LaunchedEffect(Unit) { if (!granted) ask.launch(Manifest.permission.CAMERA) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        granted = it[Manifest.permission.CAMERA] == true || granted
+    }
+    val permissions = arrayOf(Manifest.permission.CAMERA, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+    LaunchedEffect(Unit) { if (!granted) ask.launch(permissions) }
+
+    // Volume-down logs while this screen is showing.
+    DisposableEffect(vm) {
+        VolumeKeys.onLog = vm::logFrame
+        onDispose { VolumeKeys.onLog = null }
+    }
+    var lastLogged by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(vm) {
+        vm.logged.collect { n -> lastLogged = n; delay(2_000); if (lastLogged == n) lastLogged = null }
+    }
     var calibrating by remember { mutableStateOf(false) }
 
     val state = ui ?: return Box(Modifier.fillMaxSize())
@@ -85,7 +106,7 @@ fun MeterScreen(container: AppContainer, onOpenRoll: () -> Unit, logSlot: @Compo
                 Text(
                     "The meter reads light through the camera. Tap to allow camera access.",
                     style = Engraving.note, color = p.scale,
-                    modifier = Modifier.align(Alignment.Center).padding(24.dp).clickable { ask.launch(Manifest.permission.CAMERA) },
+                    modifier = Modifier.align(Alignment.Center).padding(24.dp).clickable { ask.launch(permissions) },
                 )
             }
             Canvas(
@@ -138,11 +159,49 @@ fun MeterScreen(container: AppContainer, onOpenRoll: () -> Unit, logSlot: @Compo
         Compensation(state.controls.compensation, vm::setCompensation)
 
         Spacer(Modifier.weight(1f))
-        logSlot(state)
+        LogRow(state, lastLogged, onLog = vm::logFrame, onLoadRoll = onLoadRoll)
     }
 
     if (calibrating) {
         CalibrationDialog(state.calibration, onSet = vm::setCalibration, onDismiss = { calibrating = false })
+    }
+}
+
+/** The Log button: the only red control in the app, carrying the number of the frame it will log. */
+@Composable
+private fun LogRow(state: MeterUi, lastLogged: Int?, onLog: () -> Unit, onLoadRoll: () -> Unit) {
+    val p = LocalPalette.current
+    val haptics = LocalHapticFeedback.current
+    val roll = state.setup.roll?.takeIf { it.status == RollStatus.LOADED }
+    Row(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            when {
+                roll == null -> "Load a roll to log frames"
+                lastLogged != null -> "Logged $lastLogged"
+                else -> "or press volume down to log"
+            },
+            style = Engraving.note, color = if (lastLogged != null) p.engraving else p.scale,
+            modifier = Modifier.weight(1f).then(if (roll == null) Modifier.clickable(onClick = onLoadRoll) else Modifier),
+        )
+        Box(
+            Modifier
+                .size(72.dp)
+                .clip(CircleShape)
+                .background(if (roll != null) p.index else p.panel)
+                .clickable(enabled = roll != null) {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onLog()
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("LOG", style = Engraving.label.copy(fontSize = 11.sp), color = p.engraving)
+                if (roll != null) Text(state.setup.nextFrame.toString(), style = Engraving.big.copy(fontSize = 24.sp), color = p.engraving)
+            }
+        }
     }
 }
 
