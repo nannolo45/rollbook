@@ -87,3 +87,7 @@ data class Frame(
     val note: String? = null,
     val outingId: Long? = null,
 )
+
+/** A frame marked as shot but with nothing recorded: what "Camera says 17?" fills gaps with. */
+fun Frame.isBlank(): Boolean =
+    shutterSeconds == null && aperture == null && ev100 == null && focusMetres == null && lat == null && note.isNullOrBlank()

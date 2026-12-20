@@ -13,11 +13,16 @@ import app.rollbook.core.exposure.Stops
 import app.rollbook.core.model.Camera
 import app.rollbook.core.model.FilmStock
 import app.rollbook.core.model.Lens
+import app.rollbook.core.model.Frame
 import app.rollbook.core.model.Roll
+import app.rollbook.core.model.RollStatus
+import java.time.Instant
 import app.rollbook.core.model.StopStep
 import kotlin.math.abs
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -127,6 +132,35 @@ class MeterViewModel(private val container: AppContainer) : ViewModel() {
     fun lockAperture(s: Setting) = controls.update { it.copy(priority = Priority.Aperture(s.value)) }
     fun lockShutter(s: Setting) = controls.update { it.copy(priority = Priority.Shutter(s.value)) }
     fun setCompensation(stops: Double) = controls.update { it.copy(compensation = stops.coerceIn(-3.0, 3.0)) }
+    private val _logged = MutableSharedFlow<Int>(extraBufferCapacity = 4)
+    /** Frame numbers as they're logged, for the brief "Logged 14" confirmation. */
+    val logged: SharedFlow<Int> = _logged
+
+    /**
+     * Keeps the current reading as the next frame: exposure, EV, focal length, place and time.
+     * Does nothing without a loaded roll; extra frames past the roll's length are allowed (the counter decides).
+     */
+    fun logFrame() {
+        val u = ui.value ?: return
+        val roll = u.setup.roll?.takeIf { it.status == RollStatus.LOADED } ?: return
+        val sol = u.solution
+        viewModelScope.launch {
+            val loc = container.locator.lastKnown()
+            val n = container.rolls.logFrame(roll.id) { n ->
+                Frame(
+                    id = 0, rollId = roll.id, number = n,
+                    shutterSeconds = sol?.shutter?.value ?: sol?.bulbSeconds,
+                    aperture = sol?.aperture?.value,
+                    ev100 = u.ev100?.let { it - u.calibration },
+                    focalLengthMm = u.setup.lens?.focalLengthMm,
+                    lat = loc?.latitude, lon = loc?.longitude,
+                    takenAt = Instant.now(),
+                )
+            }
+            _logged.emit(n)
+        }
+    }
+
     fun setCalibration(ev: Double) = viewModelScope.launch { container.settings.setCalibration(ev.coerceIn(-3.0, 3.0)) }
 
     private fun nearest(list: List<Setting>, n: Double) = list.minBy { abs(Stops.av(it.value) - Stops.av(n)) }

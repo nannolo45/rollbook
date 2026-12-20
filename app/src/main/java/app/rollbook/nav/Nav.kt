@@ -80,12 +80,15 @@ fun RollbookNavHost(container: AppContainer) {
             .navigationBarsPadding(),
     ) {
         NavHost(nav, startDestination = Tab.METER.route, modifier = Modifier.weight(1f)) {
-            composable(Tab.METER.route) { MeterScreen(container, onOpenRoll = { nav.goToTab(Tab.ROLL) }) }
+            composable(Tab.METER.route) {
+                MeterScreen(container, onOpenRoll = { nav.goToTab(Tab.ROLL) }, onLoadRoll = { nav.navigate(Routes.NEW_ROLL) })
+            }
             composable(Tab.ROLL.route) {
                 RollScreen(
                     container,
                     onShowSlate = { nav.navigate(Routes.slate(it)) },
                     onRollPack = { nav.navigate(Routes.rollPack(it)) },
+                    onLibrary = { nav.goToTab(Tab.LIBRARY) },
                 )
             }
             composable(Tab.LIGHT.route) { LightScreen() }
