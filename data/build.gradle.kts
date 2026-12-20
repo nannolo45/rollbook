@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "app.rollbook.data"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 30

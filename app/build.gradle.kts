@@ -6,7 +6,7 @@ plugins {
 android {
     // Working name; the final app name is still open. Change before the first Play Store upload, not after.
     namespace = "app.rollbook"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "app.rollbook"
