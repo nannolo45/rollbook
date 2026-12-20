@@ -1,0 +1,8 @@
+<resources>
+    <!-- Window background matches the Helios body colour so there's no white flash on a cold start. -->
+    <style name="Theme.Rollbook" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/body</item>
+        <item name="android:statusBarColor">@color/body</item>
+        <item name="android:navigationBarColor">@color/body</item>
+    </style>
+</resources>

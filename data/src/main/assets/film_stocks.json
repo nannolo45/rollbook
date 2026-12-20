@@ -1,0 +1,286 @@
+{
+ "version": 1,
+ "note": "reciprocityP only where the maker publishes a Schwarzschild exponent (Ilford). Others are null on purpose.",
+ "stocks": [
+  {
+   "id": "kodak-portra-160",
+   "maker": "Kodak",
+   "name": "Portra 160",
+   "iso": 160,
+   "type": "COLOR_NEG",
+   "colour": "OCHRE"
+  },
+  {
+   "id": "kodak-portra-400",
+   "maker": "Kodak",
+   "name": "Portra 400",
+   "iso": 400,
+   "type": "COLOR_NEG",
+   "colour": "OCHRE"
+  },
+  {
+   "id": "kodak-portra-800",
+   "maker": "Kodak",
+   "name": "Portra 800",
+   "iso": 800,
+   "type": "COLOR_NEG",
+   "colour": "OCHRE"
+  },
+  {
+   "id": "kodak-ektar-100",
+   "maker": "Kodak",
+   "name": "Ektar 100",
+   "iso": 100,
+   "type": "COLOR_NEG",
+   "colour": "RED"
+  },
+  {
+   "id": "kodak-gold-200",
+   "maker": "Kodak",
+   "name": "Gold 200",
+   "iso": 200,
+   "type": "COLOR_NEG",
+   "colour": "ORANGE"
+  },
+  {
+   "id": "kodak-ultramax-400",
+   "maker": "Kodak",
+   "name": "UltraMax 400",
+   "iso": 400,
+   "type": "COLOR_NEG",
+   "colour": "ORANGE"
+  },
+  {
+   "id": "kodak-colorplus-200",
+   "maker": "Kodak",
+   "name": "ColorPlus 200",
+   "iso": 200,
+   "type": "COLOR_NEG",
+   "colour": "ORANGE"
+  },
+  {
+   "id": "kodak-ektachrome-e100",
+   "maker": "Kodak",
+   "name": "Ektachrome E100",
+   "iso": 100,
+   "type": "SLIDE",
+   "colour": "BLUE"
+  },
+  {
+   "id": "kodak-tri-x-400",
+   "maker": "Kodak",
+   "name": "Tri-X 400",
+   "iso": 400,
+   "type": "BW",
+   "colour": "GREY"
+  },
+  {
+   "id": "kodak-t-max-100",
+   "maker": "Kodak",
+   "name": "T-Max 100",
+   "iso": 100,
+   "type": "BW",
+   "colour": "GREY"
+  },
+  {
+   "id": "kodak-t-max-400",
+   "maker": "Kodak",
+   "name": "T-Max 400",
+   "iso": 400,
+   "type": "BW",
+   "colour": "GREY"
+  },
+  {
+   "id": "fujifilm-200",
+   "maker": "Fujifilm",
+   "name": "200",
+   "iso": 200,
+   "type": "COLOR_NEG",
+   "colour": "GREEN"
+  },
+  {
+   "id": "fujifilm-400",
+   "maker": "Fujifilm",
+   "name": "400",
+   "iso": 400,
+   "type": "COLOR_NEG",
+   "colour": "GREEN"
+  },
+  {
+   "id": "fujifilm-velvia-50",
+   "maker": "Fujifilm",
+   "name": "Velvia 50",
+   "iso": 50,
+   "type": "SLIDE",
+   "colour": "VIOLET"
+  },
+  {
+   "id": "fujifilm-provia-100f",
+   "maker": "Fujifilm",
+   "name": "Provia 100F",
+   "iso": 100,
+   "type": "SLIDE",
+   "colour": "BLUE"
+  },
+  {
+   "id": "fujifilm-acros-100-ii",
+   "maker": "Fujifilm",
+   "name": "Acros 100 II",
+   "iso": 100,
+   "type": "BW",
+   "colour": "GREY"
+  },
+  {
+   "id": "ilford-pan-f-plus-50",
+   "maker": "Ilford",
+   "name": "Pan F Plus 50",
+   "iso": 50,
+   "type": "BW",
+   "colour": "WHITE",
+   "reciprocityP": 1.33
+  },
+  {
+   "id": "ilford-fp4-plus-125",
+   "maker": "Ilford",
+   "name": "FP4 Plus 125",
+   "iso": 125,
+   "type": "BW",
+   "colour": "WHITE",
+   "reciprocityP": 1.26
+  },
+  {
+   "id": "ilford-hp5-plus-400",
+   "maker": "Ilford",
+   "name": "HP5 Plus 400",
+   "iso": 400,
+   "type": "BW",
+   "colour": "WHITE",
+   "reciprocityP": 1.31
+  },
+  {
+   "id": "ilford-delta-100",
+   "maker": "Ilford",
+   "name": "Delta 100",
+   "iso": 100,
+   "type": "BW",
+   "colour": "WHITE",
+   "reciprocityP": 1.26
+  },
+  {
+   "id": "ilford-delta-400",
+   "maker": "Ilford",
+   "name": "Delta 400",
+   "iso": 400,
+   "type": "BW",
+   "colour": "WHITE",
+   "reciprocityP": 1.41
+  },
+  {
+   "id": "ilford-delta-3200",
+   "maker": "Ilford",
+   "name": "Delta 3200",
+   "iso": 3200,
+   "type": "BW",
+   "colour": "WHITE",
+   "reciprocityP": 1.33
+  },
+  {
+   "id": "ilford-xp2-super-400",
+   "maker": "Ilford",
+   "name": "XP2 Super 400",
+   "iso": 400,
+   "type": "BW",
+   "colour": "WHITE",
+   "reciprocityP": 1.31
+  },
+  {
+   "id": "ilford-sfx-200",
+   "maker": "Ilford",
+   "name": "SFX 200",
+   "iso": 200,
+   "type": "BW",
+   "colour": "WHITE",
+   "reciprocityP": 1.43
+  },
+  {
+   "id": "kentmere-pan-100",
+   "maker": "Kentmere",
+   "name": "Pan 100",
+   "iso": 100,
+   "type": "BW",
+   "colour": "WHITE"
+  },
+  {
+   "id": "kentmere-pan-400",
+   "maker": "Kentmere",
+   "name": "Pan 400",
+   "iso": 400,
+   "type": "BW",
+   "colour": "WHITE"
+  },
+  {
+   "id": "cinestill-800t",
+   "maker": "CineStill",
+   "name": "800T",
+   "iso": 800,
+   "type": "COLOR_NEG",
+   "colour": "RED"
+  },
+  {
+   "id": "cinestill-400d",
+   "maker": "CineStill",
+   "name": "400D",
+   "iso": 400,
+   "type": "COLOR_NEG",
+   "colour": "ORANGE"
+  },
+  {
+   "id": "lomography-color-negative-400",
+   "maker": "Lomography",
+   "name": "Color Negative 400",
+   "iso": 400,
+   "type": "COLOR_NEG",
+   "colour": "ORANGE"
+  },
+  {
+   "id": "lomography-color-negative-800",
+   "maker": "Lomography",
+   "name": "Color Negative 800",
+   "iso": 800,
+   "type": "COLOR_NEG",
+   "colour": "RED"
+  },
+  {
+   "id": "harman-phoenix-200",
+   "maker": "Harman",
+   "name": "Phoenix 200",
+   "iso": 200,
+   "type": "COLOR_NEG",
+   "colour": "RED"
+  },
+  {
+   "id": "foma-fomapan-100",
+   "maker": "Foma",
+   "name": "Fomapan 100",
+   "iso": 100,
+   "type": "BW",
+   "colour": "GREY"
+  },
+  {
+   "id": "foma-fomapan-400",
+   "maker": "Foma",
+   "name": "Fomapan 400",
+   "iso": 400,
+   "type": "BW",
+   "colour": "GREY"
+  },
+  {
+   "id": "rollei-retro-400s",
+   "maker": "Rollei",
+   "name": "Retro 400S",
+   "iso": 400,
+   "type": "BW",
+   "colour": "GREY"
+  }
+ ]
+}
